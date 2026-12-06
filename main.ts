@@ -12,15 +12,96 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+/**
+ * Inspects game/index.html asset references and game/ files before copying,
+ * reporting any missing, external, or escaping paths without throwing.
+ */
+function preflight(repoRoot: string): void {
+  const gameDir = resolve(join(repoRoot, 'game'));
+  const indexPath = join(gameDir, 'index.html');
+  if (!existsSync(indexPath)) {
+    console.warn('preflight: game/index.html not found');
+    return;
+  }
+  const html = readFileSync(indexPath, 'utf8');
+  const warnings: string[] = [];
+  const refPattern = /<(script|link|img|source|audio|video|iframe)\b[^>]*?\b(src|href)\s*=\s*["']([^"']+)["']/gi;
+  for (const match of html.matchAll(refPattern)) {
+    const ref = match[3]!;
+    if (ref.startsWith('data:') || ref.startsWith('#')) continue;
+    if (/^(https?:)?\/\//i.test(ref) || /^[a-z][a-z0-9+.-]*:/i.test(ref)) {
+      warnings.push(`external reference in index.html: ${ref}`);
+      continue;
+    }
+    const clean = ref.split(/[?#]/)[0]!;
+    const resolvedTarget = clean.startsWith('/')
+      ? resolve(join(gameDir, clean))
+      : resolve(join(dirname(indexPath), clean));
+    const rel = relative(gameDir, resolvedTarget);
+    if (rel.startsWith('..') || normalize(resolvedTarget) !== resolvedTarget) {
+      warnings.push(`reference climbs out of game/: ${ref}`);
+      continue;
+    }
+    if (!existsSync(resolvedTarget) || !statSync(resolvedTarget).isFile()) {
+      warnings.push(`missing referenced file: ${ref}`);
+    }
+  }
+  for (const w of warnings) {
+    console.warn(`preflight warning: ${w}`);
+  }
+
+  // Summarise game/ file counts, authored source bytes vs the 163,840 cap, and screenshot sizes.
+  let fileCount = 0;
+  let dirCount = 0;
+  let authoredBytes = 0;
+  const srcExt = /\.(html|js|mjs|css|json|glsl|vert|frag|wgsl)$/i;
+  const walkGame = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      const st = lstatSync(full);
+      if (st.isDirectory()) {
+        dirCount++;
+        walkGame(full);
+      } else if (st.isFile()) {
+        fileCount++;
+        const relPath = relative(gameDir, full).replace(/\\/g, '/');
+        const isVendor = /(^|\/)vendor\//.test(relPath) || /\.min\.(js|mjs|css)$/i.test(relPath);
+        if (srcExt.test(relPath) && !isVendor) {
+          authoredBytes += st.size;
+        }
+      }
+    }
+  };
+  walkGame(gameDir);
+  console.log(`preflight: game/ has ${fileCount} files and ${dirCount} dirs; authored source ${authoredBytes} / 163840 bytes`);
+  if (authoredBytes > 163840) {
+    console.warn(`preflight warning: authored source exceeds 163840 bytes (${authoredBytes})`);
+  }
+
+  const shotsRoot = join(repoRoot, 'screenshots');
+  if (existsSync(shotsRoot)) {
+    const shots = readdirSync(shotsRoot).filter((n) => !n.startsWith('.')).sort();
+    for (const name of shots) {
+      const full = join(shotsRoot, name);
+      if (lstatSync(full).isFile()) {
+        const kb = (lstatSync(full).size / 1024).toFixed(1);
+        console.log(`preflight: screenshots/${name} (${kb} KiB)`);
+      }
+    }
+  }
+}
+
+preflight(here);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
