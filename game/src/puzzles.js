@@ -1,10 +1,10 @@
 /* Story puzzle logic, Bram's memory-aware branching dialogues, Tide Lock, and ending sequence. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 function openBramDialogue(state, atBase) {
-  var m = state.memory, f = state.flags, dlg = window.MARROW.dialogue;
+  var m = state.memory, f = state.flags, dlg = M.dialogue;
   m.metBram = true; m.bramTalkCount++;
 
   if (!atBase) {
@@ -94,7 +94,7 @@ function openBramDialogue(state, atBase) {
     remembered: true, tag: '★ Returned Bell',
     label: '"Hear how clear your grandfather\'s bell rings from the tower cliff, Bram?"',
     action: function (st) {
-      if (window.MARROW.audio) window.MARROW.audio.playBellChime();
+      if (M.audio) M.audio.playBellChime();
       dlg.startDialogueQueue(st, [
         { speaker: 'Bram', x: 358, y: 18, text: 'Clear as winter frost! Bringing this bell back meant the world to me, Wren. Every stroke warns the Starling clear of the rocks.' },
         { speaker: 'Bram', x: 358, y: 18, text: st.memory.bramTone === 'blunt' ? 'Earlier I thought you were all brisk business — I\'m glad you proved me wrong.' : 'Just like you promised back on the quay, steady and true.' },
@@ -126,30 +126,24 @@ function openBramDialogue(state, atBase) {
 
 function triggerBeaconEnding(state) {
   state.flags.lampLit = true; state.flags.heardStarling = true;
-  if (window.MARROW.audio) {
-    window.MARROW.audio.playMatchIgnite();
-    setTimeout(function () { window.MARROW.audio.playBeaconFanfare(); }, 340);
-  }
-  window.MARROW.dialogue.startDialogueQueue(state, [
+  if (M.audio) { M.audio.playMatchIgnite(); setTimeout(function () { M.audio.playBeaconFanfare(); }, 340); }
+  M.dialogue.startDialogueQueue(state, [
     { speaker: 'Wren', x: 494, y: 18, text: 'Flint strikes steel — sparks catch the oiled wick — and the great Fresnel prism catches fire in pure amber gold!' },
     { speaker: 'Bay', x: 640, y: 18, text: 'Across the fogbound channel, the Starling answers with two joyous blasts of her whistle and steers straight for Marrow Quay.' },
   ], function () { state.mode = 'ending'; state.endingTimer = 0.01; });
 }
 
-function openTideLockModal(state) {
-  state.tideLock.open = true; state.tideLock.hoveredPin = -1;
-  if (window.MARROW.audio) window.MARROW.audio.playUiBlip(390);
-}
+function openTideLockModal(state) { state.tideLock.open = true; state.tideLock.hoveredPin = -1; if (M.audio) M.audio.playUiBlip(390); }
 
 function clickTideLockPin(state, pinIndex) {
   if (!state.tideLock.open) return;
   var counts = [2, 3, 3];
   state.tideLock.pins[pinIndex] = (state.tideLock.pins[pinIndex] + 1) % counts[pinIndex];
-  if (window.MARROW.audio) window.MARROW.audio.playUiBlip(440 + state.tideLock.pins[pinIndex] * 60);
+  if (M.audio) M.audio.playUiBlip(440 + state.tideLock.pins[pinIndex] * 60);
   if (state.tideLock.pins[0] === 1 && state.tideLock.pins[1] === 1 && state.tideLock.pins[2] === 2) {
     state.tideLock.open = false; state.flags.unlockedLighthouse = true;
-    if (window.MARROW.audio) window.MARROW.audio.playWinchClank();
-    window.MARROW.dialogue.sayLine(state, 'Wren', 'Ebb Tide, Half-Moon, Third Bell — the brass tumblers drop with a heavy clack and the Watch-Door swings wide!', 760, 18);
+    if (M.audio) M.audio.playWinchClank();
+    M.dialogue.sayLine(state, 'Wren', 'Ebb Tide, Half-Moon, Third Bell — the brass tumblers drop with a heavy clack and the Watch-Door swings wide!', 760, 18);
   }
 }
 
@@ -178,12 +172,12 @@ function getSpecificHotspotRefusal(hid, itemId, itemDef) {
 }
 
 function executeHotspotAction(state, hotspot, verb, itemId, transitionFn) {
-  var f = state.flags, m = state.memory, dlg = window.MARROW.dialogue, stApi = window.MARROW.state, audio = window.MARROW.audio, world = window.MARROW.worldScenes;
+  var f = state.flags, m = state.memory, dlg = M.dialogue, stApi = M.state, audio = M.audio, world = M.worldScenes;
   var id = hotspot.id;
   state.actionsTaken++;
 
   if (itemId) {
-    var def = window.MARROW.items.getItemDefinition(itemId);
+    var def = M.items.getItemDefinition(itemId);
     if (id === 'seized_winch' && itemId === 'oilcan') {
       if (f.oiledWinch) { dlg.sayLine(state, 'Wren', 'The winch pawls are already slick with oil — just need a crank handle.'); return; }
       f.oiledWinch = true; stApi.removeInventoryItem(state, 'oilcan'); if (audio) audio.playWinchClank();

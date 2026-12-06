@@ -97,7 +97,7 @@ function applyUrlQueryState(state, searchString) {
     state.scene = 'netloft'; state.wren.x = 505; state.wren.y = 556; state.wren.facing = 1;
     state.inventory = ['tinderbox', 'tidenote', 'oilcan', 'sprat'];
     setFlags(state, ['tookOilCan', 'tookSprat']); state.selectedItem = 'oilcan';
-    state.mouse = { x: 765, y: 368, inside: true };
+    state.mouse = { x: 778, y: 344, inside: true };
     state.dialogue.current = { speaker: 'Wren', color: '#f5cb78', x: 520, y: 18, duration: 99,
       text: 'The cellar winch is seized solid with salt rust — a good squirt from this oil can should free the gears.' };
   } else if (shot === 'memory') {
@@ -105,7 +105,7 @@ function applyUrlQueryState(state, searchString) {
     setFlags(state, ['tookOilCan', 'oiledWinch', 'tookSprat', 'fedMackerel', 'tookCrank', 'hoistedCrate', 'returnedBell', 'readTideBoard']);
     state.memory.metBram = true; state.memory.bramTone = 'kind'; state.memory.bramAtBase = true; state.memory.kindnessScore = 3;
     state.inventory = ['tinderbox', 'tidenote', 'lampoil', 'prism', 'wick'];
-    state.mouse = { x: 742, y: 158, inside: true };
+    state.mouse = { x: 635, y: 178, inside: true };
   } else if (shot === 'ending') {
     state.mode = 'ending'; state.scene = 'lamproom'; state.wren.x = 472; state.wren.y = 564; state.wren.facing = 1;
     setFlags(state, ['tookOilCan', 'oiledWinch', 'tookSprat', 'fedMackerel', 'tookCrank', 'hoistedCrate', 'returnedBell', 'unlockedChest', 'readTideBoard', 'unlockedLighthouse', 'tookWick', 'placedPrism', 'placedWick', 'pouredOil', 'lampLit', 'heardStarling']);

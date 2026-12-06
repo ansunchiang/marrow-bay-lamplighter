@@ -1,7 +1,7 @@
 /* Inventory item catalog, story combinations, witty refusals, and hand-drawn canvas icons. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 var ITEM_CATALOG = {
   tinderbox: { id: 'tinderbox', name: 'Brass Tinderbox', shortName: 'Tinderbox', examine: [
@@ -55,9 +55,9 @@ function getItemDefinition(itemId) { return ITEM_CATALOG[itemId] || null; }
 function combineInventoryItems(state, idA, idB) {
   if (idA === idB) return { handled: false, line: '' };
   if ([idA, idB].sort().join('+') === 'lampoil+wick') {
-    window.MARROW.state.removeInventoryItem(state, 'wick');
-    window.MARROW.state.removeInventoryItem(state, 'lampoil');
-    window.MARROW.state.addInventoryItem(state, 'primedwick');
+    M.state.removeInventoryItem(state, 'wick');
+    M.state.removeInventoryItem(state, 'lampoil');
+    M.state.addInventoryItem(state, 'primedwick');
     return { handled: true, sound: 'blip', line: 'I uncork the flask and soak the braided cotton wick in clear amber oil — primed and ready for the burner!' };
   }
   return { handled: false, line: getWrongCombinationLine(idA, idB) };
@@ -95,7 +95,7 @@ function getWrongCombinationLine(idA, idB) {
 }
 
 function paintItemIcon(ctx, itemId, cx, cy, size) {
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(size / 64, size / 64);
@@ -194,7 +194,7 @@ function paintItemIcon(ctx, itemId, cx, cy, size) {
   ctx.restore();
 }
 
-window.MARROW.items = {
+M.items = {
   ITEM_CATALOG: ITEM_CATALOG,
   getItemDefinition: getItemDefinition,
   combineInventoryItems: combineInventoryItems,

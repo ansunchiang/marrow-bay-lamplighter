@@ -1,7 +1,7 @@
 /* Bottom verb bar, big inventory strip, hotspot glints, custom cursor, tide lock, and overlays. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 var UI_FONT = 'Georgia, "Times New Roman", serif';
 
@@ -57,7 +57,7 @@ function getTideLockLayout() {
 }
 
 function drawButton(ctx, r, fill, stroke, lw, label, font, textColor, ty) {
-  window.MARROW.artCore.drawRoundedRect(ctx, r.x, r.y, r.w, r.h, 8);
+  M.artCore.drawRoundedRect(ctx, r.x, r.y, r.w, r.h, 8);
   ctx.fillStyle = fill; ctx.fill();
   ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke();
   ctx.font = font; ctx.fillStyle = textColor;
@@ -78,12 +78,12 @@ function renderHotspotGlints(ctx, state, hotspots) {
     var g = ctx.createRadialGradient(gx, gy, 2, gx, gy, r * 1.35);
     g.addColorStop(0, 'rgba(255,228,146,' + (hov ? 0.34 : 0.38 * pulse + 0.16).toFixed(2) + ')');
     g.addColorStop(1, 'rgba(255,210,100,0)');
-    window.MARROW.artCore.drawDisc(ctx, gx, gy, r * 1.35, g);
-    window.MARROW.artCore.drawDisc(ctx, gx, gy, hov ? 24 : 12 + pulse * 3, null,
+    M.artCore.drawDisc(ctx, gx, gy, r * 1.35, g);
+    M.artCore.drawDisc(ctx, gx, gy, hov ? 24 : 12 + pulse * 3, null,
       hov ? 'rgba(255,236,156,0.85)' : 'rgba(248,216,132,' + (0.45 + 0.35 * pulse).toFixed(2) + ')', hov ? 2.4 : 1.8);
     if (!hov) {
       var sp = 7 + pulse * 3;
-      window.MARROW.artCore.drawPoly(ctx, [
+      M.artCore.drawPoly(ctx, [
         [gx, gy - sp], [gx + sp * 0.28, gy - sp * 0.28], [gx + sp, gy], [gx + sp * 0.28, gy + sp * 0.28],
         [gx, gy + sp], [gx - sp * 0.28, gy + sp * 0.28], [gx - sp, gy], [gx - sp * 0.28, gy - sp * 0.28],
       ], '#fff5cc');
@@ -93,9 +93,9 @@ function renderHotspotGlints(ctx, state, hotspots) {
 }
 
 function renderBottomBar(ctx, state) {
-  var c = window.MARROW.artCore;
-  var items = window.MARROW.items;
-  var scene = window.MARROW.scenes.getCurrentScene(state);
+  var c = M.artCore;
+  var items = M.items;
+  var scene = M.scenes.getCurrentScene(state);
 
   ctx.save();
   var bg = ctx.createLinearGradient(0, UI_LAYOUT.barY, 0, 800);
@@ -158,7 +158,7 @@ function renderBottomBar(ctx, state) {
 
 function getHoverLabelText(state) {
   if (state.mode !== 'playing' || state.dialogue.choices || state.tideLock.open) return '';
-  var items = window.MARROW.items;
+  var items = M.items;
   if (state.hoveredSlot !== -1 && state.inventory[state.hoveredSlot]) {
     var sid = state.inventory[state.hoveredSlot];
     var sdef = items.getItemDefinition(sid);
@@ -193,7 +193,7 @@ function renderHoverLabel(ctx, state) {
   if (ly + h > 630) ly = state.mouse.y - 72;
   if (ly < 16) ly = state.mouse.y + 40;
 
-  window.MARROW.artCore.drawRoundedRect(ctx, lx, ly, w, h, 9);
+  M.artCore.drawRoundedRect(ctx, lx, ly, w, h, 9);
   ctx.fillStyle = 'rgba(11,19,29,0.92)'; ctx.fill();
   ctx.strokeStyle = state.selectedItem ? '#f7cf6a' : 'rgba(226,194,128,0.85)'; ctx.lineWidth = 2.2; ctx.stroke();
   ctx.textBaseline = 'top';
@@ -214,7 +214,7 @@ function getActiveCursorKind(state) {
 
 function renderCustomCursor(ctx, state) {
   if (!state.mouse.inside) return;
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   var kind = getActiveCursorKind(state);
 
   ctx.save();
@@ -224,7 +224,7 @@ function renderCustomCursor(ctx, state) {
     c.drawDisc(ctx, 0, 0, 10, null, '#ffe182', 2.2);
     c.drawDisc(ctx, 0, 0, 3, '#fff5cc');
     c.drawDisc(ctx, 28, 26, 26, 'rgba(12,20,30,0.86)', '#f5cb66', 2.2);
-    window.MARROW.items.paintItemIcon(ctx, state.selectedItem, 28, 26, 44);
+    M.items.paintItemIcon(ctx, state.selectedItem, 28, 26, 44);
   } else if (kind === 'hand') {
     ctx.fillStyle = '#f6d28b'; ctx.strokeStyle = '#141920'; ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.roundRect(-8, -2, 20, 22, 7); ctx.fill(); ctx.stroke();
@@ -252,7 +252,7 @@ function renderCustomCursor(ctx, state) {
 
 function renderTideLockModal(ctx, state) {
   if (!state.tideLock.open) return;
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   var lay = getTideLockLayout();
 
   ctx.save();
@@ -287,7 +287,7 @@ function renderTideLockModal(ctx, state) {
 
 function renderTitleOverlay(ctx, state) {
   if (state.mode !== 'title') return;
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   ctx.save();
   c.drawBox(ctx, 0, 0, 1280, 800, 'rgba(7,13,22,0.56)');
   c.drawRoundedRect(ctx, 270, 152, 740, 420, 18);
@@ -313,7 +313,7 @@ function renderTitleOverlay(ctx, state) {
 
 function renderEndingSummary(ctx, state) {
   if (state.mode !== 'ending') return;
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   var m = state.memory;
   var f = state.flags;
   var cx = 746; var cy = 38; var cw = 504; var ch = 566;
@@ -340,14 +340,14 @@ function renderEndingSummary(ctx, state) {
   ctx.font = '21px ' + UI_FONT;
   for (var i = 0; i < blocks.length; i++) {
     ctx.fillStyle = i === 0 ? '#faf2de' : '#d5e4ec';
-    var lines = window.MARROW.dialogue.wrapCanvasText(ctx, blocks[i], cw - 60);
+    var lines = M.dialogue.wrapCanvasText(ctx, blocks[i], cw - 60);
     for (var j = 0; j < lines.length; j++) { ctx.fillText(lines[j], cx + 30, curY); curY += 28; }
     curY += 10;
   }
 
   var rank = m.kindnessScore >= 4 ? 'Kindred Keeper' : (m.kindnessScore >= 2 ? 'Steadfast Lamplighter' : 'True Apprentice');
   ctx.font = 'bold 21px ' + UI_FONT; ctx.fillStyle = '#f5d27a';
-  var rLines = window.MARROW.dialogue.wrapCanvasText(ctx, 'Title: ' + rank + ' of Marrow Bay', cw - 60);
+  var rLines = M.dialogue.wrapCanvasText(ctx, 'Title: ' + rank + ' of Marrow Bay', cw - 60);
   for (var rk = 0; rk < rLines.length; rk++) {
     ctx.fillText(rLines[rk], cx + 30, cy + 450 + rk * 26);
     if (state.debugBounds) {
@@ -360,7 +360,7 @@ function renderEndingSummary(ctx, state) {
   ctx.restore();
 }
 
-window.MARROW.ui = {
+M.ui = {
   UI_LAYOUT: UI_LAYOUT,
   pointInRect: pointInRect,
   getVerbAtPoint: getVerbAtPoint,

@@ -1,17 +1,19 @@
 /* Offscreen painters for Lighthouse Base & Lamp Room, background cache, and live dynamic props. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 var cachedBackgrounds = {};
 
 function paintLighthouseBaseScene(ctx, w, h) {
-  var c = window.MARROW.artCore, rng = c.createSeededRng(427913);
+  var c = M.artCore, rng = c.createSeededRng(427913);
   c.paintSkyGradient(ctx, w, h, [[0, '#0c182a'], [0.34, '#172e48'], [0.64, '#2d516e'], [0.86, '#5e8096'], [1, '#8ba3ae']], rng, '112,150,178', '196,206,212');
+  // Craggy basalt sea-stacks & painterly crashing surf foam on the left
   c.paintWaterSurface(ctx, 0, 260, 580, 250, '#1d384f', '#0d1c2b', '#d9ebf2', rng);
-  c.drawPoly(ctx, [[56, 346], [118, 286], [152, 240], [192, 296], [240, 352]], '#16202b');
-  ctx.strokeStyle = 'rgba(228,244,250,0.65)'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(18, 348); ctx.quadraticCurveTo(142, 336, 284, 360); ctx.moveTo(68, 384); ctx.quadraticCurveTo(212, 372, 382, 392); ctx.stroke();
+  c.drawPoly(ctx, [[22, 356], [62, 308], [94, 318], [134, 252], [164, 266], [198, 294], [252, 358]], '#17232f');
+  c.drawPoly(ctx, [[134, 252], [154, 268], [176, 352], [126, 352]], '#263847');
+  c.drawPoly(ctx, [[296, 368], [336, 326], [374, 340], [408, 372]], '#182532');
+  c.paintGouacheStrokes(ctx, 12, 338, 415, 78, ['#e4f2f8', '#b8d7e6', '#ffffff'], 64, rng, { minLen: 12, maxLen: 40, thickness: 4, spread: 0.22, alphaMin: 0.22, alphaMax: 0.52 });
   c.paintFogBank(ctx, 0, 224, 620, 120, '168,198,214', 0.85, rng);
 
   // Curved salt-washed Lighthouse stone drum
@@ -43,7 +45,7 @@ function paintLighthouseBaseScene(ctx, w, h) {
 }
 
 function paintLampRoomScene(ctx, w, h) {
-  var c = window.MARROW.artCore, rng = c.createSeededRng(538109);
+  var c = M.artCore, rng = c.createSeededRng(538109);
   c.paintSkyGradient(ctx, w, h, [[0, '#091424'], [0.34, '#152d46'], [0.62, '#315873'], [0.82, '#7b929b'], [1, '#273e4f']], rng, '106,144,174', '186,198,204');
   for (var st = 0; st < 40; st++) c.drawDisc(ctx, rng() * w, 48 + rng() * 115, 1 + rng() * 1.5, 'rgba(250,244,218,0.72)');
   c.paintWaterSurface(ctx, 0, 252, w, 178, '#1b374d', '#0c1c2c', '#d8eaf0', rng);
@@ -83,7 +85,7 @@ function paintLampRoomScene(ctx, w, h) {
 }
 
 function buildSceneBackgrounds() {
-  var h = window.MARROW.artHarbour;
+  var h = M.artHarbour;
   var map = { quay: h.paintQuayScene, netloft: h.paintNetLoftScene, cliff: h.paintCliffPathScene, base: paintLighthouseBaseScene, lamproom: paintLampRoomScene };
   Object.keys(map).forEach(function (id) {
     var cv = document.createElement('canvas'); cv.width = 1280; cv.height = 640;
@@ -95,30 +97,30 @@ function buildSceneBackgrounds() {
 function getSceneBackground(sceneId) { if (!cachedBackgrounds[sceneId]) buildSceneBackgrounds(); return cachedBackgrounds[sceneId]; }
 
 function renderDynamicSceneProps(ctx, state) {
-  var f = state.flags, t = state.time, c = window.MARROW.artCore;
+  var f = state.flags, t = state.time, c = M.artCore;
 
   if (state.scene === 'quay') {
-    if (!f.tookOilCan) window.MARROW.items.paintItemIcon(ctx, 'oilcan', 656, 440, 58);
-    if (!state.memory.bramAtBase) window.MARROW.characters.drawBramCharacter(ctx, 862, 528, 0.96, -1, t, false);
+    if (!f.tookOilCan) M.items.paintItemIcon(ctx, 'oilcan', 656, 440, 58);
+    if (!state.memory.bramAtBase) M.characters.drawBramCharacter(ctx, 862, 528, 0.96, -1, t, false);
     for (var g = 0; g < 8; g++) c.drawBox(ctx, 320 + g * 105 + Math.sin(t * 1.4 + g) * 10, 345 + (g % 3) * 28, 24, 2.5, 'rgba(255,226,160,' + (0.14 + 0.1 * Math.sin(t * 2.2 + g * 1.3)).toFixed(2) + ')');
   } else if (state.scene === 'netloft') {
     if (f.oiledWinch) c.drawDisc(ctx, 794, 348, 30, null, 'rgba(255,214,114,0.72)', 3.2);
     if (f.hoistedCrate) {
-      window.MARROW.items.paintItemIcon(ctx, 'crank', 808, 340, 48);
+      M.items.paintItemIcon(ctx, 'crank', 808, 340, 48);
       c.drawBox(ctx, 692, 412, 86, 62, '#5c422c', '#1f140c', 2.5); c.drawBox(ctx, 700, 420, 70, 46, null, '#9a7e56', 3);
     }
     if (!f.tookSprat) {
       c.drawBox(ctx, 948, 366, 78, 32, '#7f939e', '#253138', 2.5); c.drawBox(ctx, 944, 356, 86, 12, '#b4c6cf', '#253138', 2.5);
-      window.MARROW.items.paintItemIcon(ctx, 'sprat', 990, 354, 42);
+      M.items.paintItemIcon(ctx, 'sprat', 990, 354, 42);
     }
     if (f.unlockedChest) { c.drawBox(ctx, 240, 396, 138, 16, '#402210'); c.drawBox(ctx, 232, 362, 154, 28, '#854c2a', '#1f120a', 2.5); }
     for (var dm = 0; dm < 14; dm++) c.drawDisc(ctx, 910 + ((dm * 73 + t * 8) % 310), 230 + ((dm * 47 + Math.sin(t + dm) * 18) % 240), 2, 'rgba(255,232,168,0.35)');
   } else if (state.scene === 'cliff') {
     if (!f.tookCrank) {
       c.drawDisc(ctx, 818, 460, f.fedMackerel ? 12 : 6, 'rgba(255,224,122,' + (0.55 + 0.35 * Math.sin(t * 4)).toFixed(2) + ')');
-      if (f.fedMackerel) window.MARROW.items.paintItemIcon(ctx, 'crank', 818, 458, 36);
+      if (f.fedMackerel) M.items.paintItemIcon(ctx, 'crank', 818, 458, 36);
     }
-    window.MARROW.characters.drawMackerelCat(ctx, f.fedMackerel ? 712 : 795, f.fedMackerel ? 502 : 422, 1, t, f.fedMackerel);
+    M.characters.drawMackerelCat(ctx, f.fedMackerel ? 712 : 795, f.fedMackerel ? 502 : 422, 1, t, f.fedMackerel);
     var gx = ((t * 36) % 1420) - 70, gy = 124 + Math.sin(t * 2.4) * 14, wg = Math.sin(t * 6.2) * 8;
     ctx.strokeStyle = '#efe0c8'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(gx - 14, gy + wg); ctx.quadraticCurveTo(gx - 6, gy - 6, gx, gy); ctx.quadraticCurveTo(gx + 6, gy - 6, gx + 14, gy + wg); ctx.stroke();
   } else if (state.scene === 'base') {
@@ -128,9 +130,15 @@ function renderDynamicSceneProps(ctx, state) {
       ctx.strokeStyle = '#e6bd62'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(748, 490); ctx.quadraticCurveTo(800, 420, 838, 345); ctx.stroke();
     }
     if (f.tookWick) c.drawBox(ctx, 536, 404, 114, 16, '#243038');
-    if (state.memory.bramAtBase) window.MARROW.characters.drawBramCharacter(ctx, 358, 562, 1, 1, t, true);
+    if (state.memory.bramAtBase) M.characters.drawBramCharacter(ctx, 358, 562, 1, 1, t, true);
   } else if (state.scene === 'lamproom') {
-    window.MARROW.characters.drawStarlingPacketBoat(ctx, f.lampLit ? Math.min(390, 245 + state.endingTimer * 26) : 245, 318, f.lampLit ? 1.15 : 0.92, t, f.lampLit);
+    var bx = f.lampLit ? Math.min(390, 245 + state.endingTimer * 26) : 245;
+    if (f.lampLit) {
+      [[42, 268], [76, 272], [112, 266], [462, 268]].forEach(function (pt) { c.paintWarmLampGlow(ctx, pt[0], pt[1], 18, 0.45); c.drawBox(ctx, pt[0] - 2, pt[1] - 2, 4, 4, '#ffe9a6'); });
+      c.drawDisc(ctx, bx + 4, 282 - (t * 8) % 14, 7, 'rgba(248,244,230,0.42)');
+      c.drawDisc(ctx, bx + 11, 273 - (t * 8) % 14, 5, 'rgba(248,244,230,0.28)');
+    }
+    M.characters.drawStarlingPacketBoat(ctx, bx, 318, f.lampLit ? 1.15 : 0.92, t, f.lampLit);
     c.drawBox(ctx, 560, 172, 46, 200, 'rgba(182,226,242,0.30)'); c.drawBox(ctx, 674, 172, 46, 200, 'rgba(182,226,242,0.30)');
     var rSegs = []; for (var sr = 192; sr <= 354; sr += 22) { rSegs.push([560, sr, 606, sr]); rSegs.push([674, sr, 720, sr]); }
     c.drawSegs(ctx, rSegs, 'rgba(255,250,228,0.35)', 1.6);
@@ -161,7 +169,7 @@ function renderDynamicSceneProps(ctx, state) {
   }
 }
 
-window.MARROW.artScenes = {
+M.artScenes = {
   buildSceneBackgrounds: buildSceneBackgrounds, getSceneBackground: getSceneBackground,
   paintLighthouseBaseScene: paintLighthouseBaseScene, paintLampRoomScene: paintLampRoomScene,
   renderDynamicSceneProps: renderDynamicSceneProps,

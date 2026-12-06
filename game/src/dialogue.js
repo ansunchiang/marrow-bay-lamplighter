@@ -1,7 +1,7 @@
 /* Dialogue runner, non-overlapping upper dialogue plates, memory choices, and clipping guards. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 var DLG_FONT = 'Georgia, "Times New Roman", serif';
 var SPEAKER_COLORS = { Wren: '#f7cf7c', Bram: '#9ad6f0', Mackerel: '#f4a86e', Orin: '#d4c39b', Bay: '#b8e0d2' };
@@ -59,7 +59,7 @@ function selectDialogueChoice(state, index) {
   if (!d.choices || index < 0 || index >= d.choices.length) return false;
   var picked = d.choices[index];
   closeChoiceMenu(state);
-  if (window.MARROW.audio) window.MARROW.audio.playUiBlip(picked.remembered ? 560 : 420);
+  if (M.audio) M.audio.playUiBlip(picked.remembered ? 560 : 420);
   if (typeof picked.action === 'function') picked.action(state);
   return true;
 }
@@ -98,7 +98,7 @@ function renderDialoguePlate(ctx, state) {
   var by = 18;
   state.dialogue.lastRect = { x: bx, y: by, w: boxW, h: boxH };
 
-  window.MARROW.artCore.drawRoundedRect(ctx, bx, by, boxW, boxH, 14);
+  M.artCore.drawRoundedRect(ctx, bx, by, boxW, boxH, 14);
   ctx.fillStyle = 'rgba(10,18,28,0.90)'; ctx.fill();
   ctx.strokeStyle = 'rgba(238,198,120,0.80)'; ctx.lineWidth = 2.2; ctx.stroke();
 
@@ -150,7 +150,7 @@ function renderChoicePanel(ctx, state) {
   var rects = getChoiceRects(ctx, state);
   if (rects.length === 0) return;
   var p = rects[0].panel;
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
 
   ctx.save();
   c.drawRoundedRect(ctx, p.x, p.y, p.w, p.h, 16);
@@ -193,7 +193,7 @@ function renderChoicePanel(ctx, state) {
   ctx.restore();
 }
 
-window.MARROW.dialogue = {
+M.dialogue = {
   SPEAKER_COLORS: SPEAKER_COLORS, startDialogueQueue: startDialogueQueue, sayLine: sayLine,
   advanceDialogue: advanceDialogue, openChoiceMenu: openChoiceMenu, closeChoiceMenu: closeChoiceMenu,
   selectDialogueChoice: selectDialogueChoice, wrapCanvasText: wrapCanvasText,

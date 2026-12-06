@@ -13,7 +13,11 @@ function paintQuayScene(ctx, w, h) {
 
   // Distant layered headlands & dark Marrow Lighthouse landmark
   ctx.fillStyle = '#2c4456'; ctx.beginPath(); ctx.moveTo(220, 304); ctx.quadraticCurveTo(420, 248, 635, 282); ctx.quadraticCurveTo(845, 250, 1040, 276); ctx.lineTo(1280, 290); ctx.lineTo(1280, 336); ctx.lineTo(220, 336); ctx.fill();
+  // Closer promontory bluff holding dark Lighthouse + breaking shoreline foam
   ctx.fillStyle = '#1e303e'; ctx.beginPath(); ctx.moveTo(760, 308); ctx.quadraticCurveTo(920, 246, 1045, 232); ctx.quadraticCurveTo(1165, 224, 1280, 266); ctx.lineTo(1280, 336); ctx.lineTo(760, 336); ctx.fill();
+  c.paintGouacheStrokes(ctx, 770, 244, 490, 62, ['#2b4152', '#172531', '#385162'], 48, rng, { minLen: 14, maxLen: 36, thickness: 5, alphaMin: 0.16, alphaMax: 0.34 });
+  ctx.strokeStyle = 'rgba(222,238,244,0.36)'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(758, 309); ctx.quadraticCurveTo(940, 298, 1265, 312); ctx.stroke();
 
   var lx = 988;
   c.drawPoly(ctx, [[lx - 22, 244], [lx - 13, 122], [lx + 13, 122], [lx + 22, 244]], '#253848');
@@ -41,15 +45,22 @@ function paintQuayScene(ctx, w, h) {
   c.paintPerspectiveFlagstones(ctx, 0, 450, w, h - 450, ['#3d4e5b', '#485b68', '#33424e', '#526572', '#394852'], rng, [[158, 525, 190, 0.34], [850, 535, 130, 0.28], [1110, 500, 120, 0.24]]);
   c.drawBox(ctx, 0, 444, w, 10, '#748a97'); c.drawBox(ctx, 0, 454, w, 5, '#17222b');
 
-  // Net Loft shed & warm glowing window
+  // Net Loft shed, shingled roof, hanging buoy, warm glowing window & interior silhouette
   c.paintTimberPlanks(ctx, 0, 134, 304, 338, ['#3c2e26', '#4a3a30', '#30241e', '#534136'], rng, true);
+  c.drawBox(ctx, 0, 422, 304, 34, '#36434d'); c.drawBox(ctx, 0, 420, 304, 4, '#5a6e7a');
   c.drawBox(ctx, 36, 48, 42, 60, '#3c4954'); c.drawBox(ctx, 32, 44, 50, 8, '#25313c');
   c.drawPoly(ctx, [[0, 82], [332, 136], [324, 154], [0, 136]], '#1f2b36', '#7e97a8', 2);
-  c.paintWarmLampGlow(ctx, 108, 260, 175, 0.62);
+  c.drawBox(ctx, 0, 136, 304, 14, 'rgba(10,12,16,0.42)');
+  // Hanging rope coil & painted life-buoy accent on shed siding
+  c.drawDisc(ctx, 34, 348, 17, null, '#a88a5e', 5);
+  c.drawDisc(ctx, 34, 348, 11, null, '#8c6f46', 4);
+  c.paintWarmLampGlow(ctx, 108, 260, 185, 0.66);
   c.drawBox(ctx, 64, 214, 88, 90, '#ffd478', '#2b1e17', 5); c.drawBox(ctx, 74, 224, 68, 70, '#fff3c4');
+  // Soft warm silhouette of hanging lamp & bottle inside Net Loft window
+  c.drawBox(ctx, 94, 224, 28, 12, 'rgba(150,86,32,0.34)'); c.drawBox(ctx, 82, 272, 14, 22, 'rgba(130,74,28,0.32)');
   c.drawSegs(ctx, [[108, 214, 108, 304], [64, 259, 152, 259]], '#2b1e17', 5);
   c.drawBox(ctx, 58, 304, 100, 10, '#5c4638');
-  c.paintLightShaft(ctx, 70, 314, 18, 565, 248, 565, 'rgba(255,206,114,0.30)', 'rgba(255,186,82,0)');
+  c.paintLightShaft(ctx, 70, 314, 18, 565, 248, 565, 'rgba(255,206,114,0.34)', 'rgba(255,186,82,0)');
 
   // Arched Net Loft Door & signboard
   ctx.fillStyle = '#543825'; ctx.strokeStyle = '#1c130d'; ctx.lineWidth = 3.5;
@@ -84,14 +95,18 @@ function paintQuayScene(ctx, w, h) {
   ctx.strokeStyle = '#b4966b'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(937, 502, 22, 0.2, Math.PI * 0.9); ctx.arc(937, 512, 24, 0.1, Math.PI * 0.95); ctx.stroke();
 
-  // Cliff steps & lantern post
-  c.drawPoly(ctx, [[1058, 454], [1164, 342], [1280, 286], [1280, 566], [1042, 566]], '#293642');
+  // Craggy granite Cliff steps, coastal heather tufts, iron handrail & lantern post
+  ctx.fillStyle = '#26333f'; ctx.beginPath(); ctx.moveTo(1038, 464); ctx.quadraticCurveTo(1092, 396, 1148, 344); ctx.quadraticCurveTo(1210, 294, 1280, 276); ctx.lineTo(1280, 578); ctx.lineTo(1034, 578); ctx.fill();
+  c.paintGouacheStrokes(ctx, 1052, 296, 226, 270, ['#3d4e5b', '#4d6157', '#614d63', '#23303a', '#7c8f9b'], 95, rng, { minLen: 10, maxLen: 26, thickness: 5.5, spread: 0.7, alphaMin: 0.2, alphaMax: 0.44 });
   for (var st = 0; st < 6; st++) {
-    c.drawBox(ctx, 1070 + st * 32, 488 - st * 28, 122, 18, st % 2 === 0 ? '#576b78' : '#495b68');
-    c.drawBox(ctx, 1070 + st * 32, 488 - st * 28, 122, 4, '#92a9b7');
+    var stx = 1068 + st * 32, sty = 488 - st * 28;
+    ctx.fillStyle = st % 2 === 0 ? '#5b6f7c' : '#4a5c68'; ctx.strokeStyle = '#1b242d'; ctx.lineWidth = 2;
+    c.drawRoundedRect(ctx, stx, sty, 124, 19, 4); ctx.fill(); ctx.stroke();
+    c.drawBox(ctx, stx + 4, sty + 2, 116, 3.5, 'rgba(218,232,240,0.45)');
   }
+  c.drawSegs(ctx, [[1064, 434, 1252, 286], [1072, 432, 1072, 488], [1166, 358, 1166, 404], [1248, 290, 1248, 340]], '#202830', 4);
   c.drawBox(ctx, 1086, 248, 14, 214, '#2f231b'); c.drawBox(ctx, 1086, 254, 48, 10, '#2f231b');
-  c.paintWarmLampGlow(ctx, 1126, 290, 115, 0.56);
+  c.paintWarmLampGlow(ctx, 1126, 290, 130, 0.62);
   c.drawBox(ctx, 1118, 274, 16, 26, '#ffdf8c', '#241b15', 2.5);
   c.paintVignetteAndGrain(ctx, w, h, rng);
 }
@@ -148,7 +163,17 @@ function paintNetLoftScene(ctx, w, h) {
   c.drawDisc(ctx, 0, 0, 29, '#6e3a24', '#bd6a3e', 3); c.drawBox(ctx, -7, -7, 14, 14, '#251710'); ctx.restore();
   c.drawSegs(ctx, [[736, 374, 736, 514]], '#b99c6e', 6.5);
 
-  // Hanging copper lamp & workbench
+  // Hanging copper lamp, cozy workshop wall charts/shelf & oak workbench
+  // Wall-mounted wooden tool shelf, glowing sea-glass bottles & pinned Marrow Bay nautical chart!
+  c.drawBox(ctx, 904, 144, 116, 86, '#e2cfa8', '#5c4128', 2.5);
+  c.drawSegs(ctx, [[918, 164, 1004, 164], [924, 188, 996, 178], [920, 208, 988, 214]], '#6e5236', 1.6);
+  c.drawDisc(ctx, 956, 184, 12, null, '#a84832', 1.8);
+  c.drawBox(ctx, 1138, 174, 116, 12, '#3d2515', '#1c1008', 2);
+  [[1156, 146, '#6cbba6'], [1180, 140, '#e8ae4a'], [1206, 148, '#7eb4cc'], [1228, 144, '#c7724a']].forEach(function (bt) {
+    c.drawBox(ctx, bt[0], bt[1], 14, 28, bt[2], '#241a12', 1.6);
+    c.drawBox(ctx, bt[0] + 4, bt[1] - 7, 6, 7, bt[2]);
+  });
+  c.drawDisc(ctx, 886, 306, 22, null, '#a38252', 6); c.drawDisc(ctx, 886, 306, 14, null, '#7e6038', 4);
   c.paintWarmLampGlow(ctx, 1082, 238, 285, 0.68);
   c.paintLightShaft(ctx, 1082, 224, 835, 575, 1280, 575, 'rgba(255,212,124,0.28)', 'rgba(255,188,82,0)');
   c.drawSegs(ctx, [[1082, 0, 1082, 194]], '#1f150e', 3);
@@ -157,9 +182,11 @@ function paintNetLoftScene(ctx, w, h) {
   c.drawEllip(ctx, 1082, 226, 26, 8, '#fff3be');
   c.drawBox(ctx, 894, 396, 336, 26, '#6c472c', '#21140b', 3);
   c.drawBox(ctx, 916, 422, 24, 112, '#472d1b'); c.drawBox(ctx, 1188, 422, 24, 112, '#472d1b'); c.drawBox(ctx, 928, 476, 270, 14, '#472d1b');
-  ctx.fillStyle = 'rgba(220,242,248,0.34)'; ctx.strokeStyle = '#f5eed8'; ctx.lineWidth = 2;
+  c.drawBox(ctx, 956, 450, 62, 28, '#5a3a22', '#20130a', 2); c.drawBox(ctx, 1028, 444, 48, 34, '#6e492b', '#20130a', 2);
+  ctx.fillStyle = 'rgba(220,242,248,0.38)'; ctx.strokeStyle = '#f5eed8'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(1108, 330, 34, 66, 10); ctx.fill(); ctx.stroke();
   c.drawBox(ctx, 1156, 376, 54, 20, '#e5cc9c', '#6b4a26', 2);
+  c.drawSegs(ctx, [[1056, 394, 1084, 372], [1084, 372, 1094, 394]], '#d6a950', 3);
   c.paintVignetteAndGrain(ctx, w, h, rng);
 }
 

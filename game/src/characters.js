@@ -1,10 +1,10 @@
 /* Layered storybook silhouette character renderers with rim light, walk bob, and idle motion. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 function drawWrenCharacter(ctx, x, y, scale, facing, walkPhase, isWalking, time) {
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale * facing, scale);
@@ -88,7 +88,7 @@ function drawWrenCharacter(ctx, x, y, scale, facing, walkPhase, isWalking, time)
 }
 
 function drawBramCharacter(ctx, x, y, scale, facing, time, holdingBell) {
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale * facing, scale);
@@ -157,7 +157,7 @@ function drawBramCharacter(ctx, x, y, scale, facing, time, holdingBell) {
 }
 
 function drawMackerelCat(ctx, x, y, scale, time, fed) {
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   ctx.save();
   ctx.translate(x, y); ctx.scale(scale, scale);
   var wag = Math.sin(time * (fed ? 4.2 : 2)) * (fed ? 12 : 6);
@@ -190,7 +190,7 @@ function drawMackerelCat(ctx, x, y, scale, time, fed) {
 }
 
 function drawStarlingPacketBoat(ctx, x, y, scale, time, litBeacon) {
-  var c = window.MARROW.artCore;
+  var c = M.artCore;
   ctx.save();
   ctx.translate(x, y + Math.sin(time * 2.1) * 2.5); ctx.scale(scale, scale);
   ctx.strokeStyle = litBeacon ? 'rgba(255,228,152,0.72)' : 'rgba(182,214,224,0.38)'; ctx.lineWidth = 2.4;
@@ -205,7 +205,7 @@ function drawStarlingPacketBoat(ctx, x, y, scale, time, litBeacon) {
   ctx.restore();
 }
 
-window.MARROW.characters = {
+M.characters = {
   drawWrenCharacter: drawWrenCharacter,
   drawBramCharacter: drawBramCharacter,
   drawMackerelCat: drawMackerelCat,
