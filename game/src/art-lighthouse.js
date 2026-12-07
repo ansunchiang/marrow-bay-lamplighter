@@ -8,18 +8,13 @@ var cachedBackgrounds = {};
 function paintLighthouseBaseScene(ctx, w, h) {
   var c = M.artCore, rng = c.createSeededRng(427913);
   c.paintSkyGradient(ctx, w, h, [[0, '#0c182a'], [0.34, '#172e48'], [0.64, '#2d516e'], [0.86, '#5e8096'], [1, '#8ba3ae']], rng, '112,150,178', '196,206,212');
-  // Craggy basalt sea-stacks & painterly crashing surf foam on the left
   c.paintWaterSurface(ctx, 0, 260, 580, 250, '#1d384f', '#0d1c2b', '#d9ebf2', rng);
   c.drawPoly(ctx, [[22, 356], [62, 308], [94, 318], [134, 252], [164, 266], [198, 294], [252, 358]], '#17232f');
   c.drawPoly(ctx, [[134, 252], [154, 268], [176, 352], [126, 352]], '#263847');
   c.drawPoly(ctx, [[296, 368], [336, 326], [374, 340], [408, 372]], '#182532');
   c.paintGouacheStrokes(ctx, 12, 338, 415, 78, ['#e4f2f8', '#b8d7e6', '#ffffff'], 64, rng, { minLen: 12, maxLen: 40, thickness: 4, spread: 0.22, alphaMin: 0.22, alphaMax: 0.52 });
   c.paintFogBank(ctx, 0, 224, 620, 120, '168,198,214', 0.85, rng);
-
-  // Curved salt-washed Lighthouse stone drum
-  var dg = ctx.createLinearGradient(520, 0, 1085, 0);
-  dg.addColorStop(0, '#5a6f7e'); dg.addColorStop(0.28, '#a6b4ba'); dg.addColorStop(0.55, '#cad2cc'); dg.addColorStop(0.84, '#6b7d87'); dg.addColorStop(1, '#313f4b');
-  c.drawPoly(ctx, [[524, 514], [568, 0], [1038, 0], [1082, 514]], dg);
+  c.drawPoly(ctx, [[524, 514], [568, 0], [1038, 0], [1082, 514]], c.linGrad(ctx, 520, 0, 1085, 0, [[0, '#5a6f7e'], [0.28, '#a6b4ba'], [0.55, '#cad2cc'], [0.84, '#6b7d87'], [1, '#313f4b']]));
   ctx.strokeStyle = 'rgba(32,46,58,0.34)'; ctx.lineWidth = 2;
   for (var my = 38; my < 510; my += 36) { ctx.beginPath(); ctx.moveTo(558 - my * 0.06, my); ctx.quadraticCurveTo(800, my + 12, 1044 + my * 0.06, my); ctx.stroke(); }
   c.paintGouacheStrokes(ctx, 540, 0, 520, 500, ['#dae1db', '#7d909a', '#4f626f', '#b5ada0'], 140, rng, { minLen: 14, maxLen: 42, thickness: 7, alphaMin: 0.07, alphaMax: 0.17 });
@@ -56,15 +51,10 @@ function paintLampRoomScene(ctx, w, h) {
   [128, 358, 518, 762, 922, 1152].forEach(function (mx) { c.drawBox(ctx, mx - 8, 42, 16, 378, '#23313b'); c.drawBox(ctx, mx - 8, 42, 3, 378, 'rgba(238,204,134,0.28)'); });
   c.drawBox(ctx, 0, 412, w, 98, '#26343e'); c.drawBox(ctx, 0, 404, w, 14, '#3f525f'); c.drawBox(ctx, 0, 402, w, 5, '#c49642');
 
-  var fg = ctx.createLinearGradient(0, 504, 0, h); fg.addColorStop(0, '#2c3a44'); fg.addColorStop(1, '#162028');
-  c.drawBox(ctx, 0, 504, w, h - 504, fg);
+  c.drawBox(ctx, 0, 504, w, h - 504, c.linGrad(ctx, 0, 504, 0, h, [[0, '#2c3a44'], [1, '#162028']]));
   var fSegs = []; for (var gx = 160; gx < w; gx += 160) fSegs.push([640 + (gx - 640) * 0.72, 504, gx, h]);
   c.drawSegs(ctx, fSegs, 'rgba(204,172,112,0.22)', 2);
-
-  // Brass Fresnel pedestal & dome cage
-  var pg = ctx.createLinearGradient(572, 360, 708, 520);
-  pg.addColorStop(0, '#5a4224'); pg.addColorStop(0.42, '#c89b4b'); pg.addColorStop(0.75, '#7c5a27'); pg.addColorStop(1, '#362614');
-  c.drawPoly(ctx, [[574, 514], [596, 396], [684, 396], [706, 514]], pg, '#18110b', 3);
+  c.drawPoly(ctx, [[574, 514], [596, 396], [684, 396], [706, 514]], c.linGrad(ctx, 572, 360, 708, 520, [[0, '#5a4224'], [0.42, '#c89b4b'], [0.75, '#7c5a27'], [1, '#362614']]), '#18110b', 3);
   c.drawDisc(ctx, 640, 456, 22, null, '#f2cc78', 2.5);
   c.drawSegs(ctx, [[618, 456, 662, 456], [640, 434, 640, 478]], '#f2cc78', 2.5);
   c.drawBox(ctx, 540, 376, 200, 24, '#9e742e', '#18110b', 3);
@@ -101,8 +91,8 @@ function renderDynamicSceneProps(ctx, state) {
 
   if (state.scene === 'quay') {
     if (!f.tookOilCan) M.items.paintItemIcon(ctx, 'oilcan', 656, 440, 58);
-    if (!state.memory.bramAtBase) M.characters.drawBramCharacter(ctx, 862, 528, 0.96, -1, t, false);
-    for (var g = 0; g < 8; g++) c.drawBox(ctx, 320 + g * 105 + Math.sin(t * 1.4 + g) * 10, 345 + (g % 3) * 28, 24, 2.5, 'rgba(255,226,160,' + (0.14 + 0.1 * Math.sin(t * 2.2 + g * 1.3)).toFixed(2) + ')');
+    if (!state.memory.bramAtBase) M.characters.drawBramCharacter(ctx, 862, 532, 1.04, -1, t, false);
+    for (var g = 0; g < 8; g++) c.drawBox(ctx, 320 + g * 105 + Math.sin(t * 1.4 + g) * 10, 345 + (g % 3) * 28, 24, 2.5, 'rgba(255,226,160,' + (0.18 + 0.12 * Math.sin(t * 2.2 + g * 1.3)).toFixed(2) + ')');
   } else if (state.scene === 'netloft') {
     if (f.oiledWinch) c.drawDisc(ctx, 794, 348, 30, null, 'rgba(255,214,114,0.72)', 3.2);
     if (f.hoistedCrate) {
@@ -144,9 +134,7 @@ function renderDynamicSceneProps(ctx, state) {
     c.drawSegs(ctx, rSegs, 'rgba(255,250,228,0.35)', 1.6);
 
     if (f.placedPrism) {
-      var lg = ctx.createLinearGradient(610, 172, 670, 372);
-      lg.addColorStop(0, 'rgba(225,248,255,0.56)'); lg.addColorStop(0.5, 'rgba(255,232,166,0.62)'); lg.addColorStop(1, 'rgba(165,218,238,0.44)');
-      c.drawBox(ctx, 610, 172, 60, 200, lg);
+      c.drawBox(ctx, 610, 172, 60, 200, c.linGrad(ctx, 610, 172, 670, 372, [[0, 'rgba(225,248,255,0.56)'], [0.5, 'rgba(255,232,166,0.62)'], [1, 'rgba(165,218,238,0.44)']]));
       for (var br = 14; br <= 52; br += 12) c.drawDisc(ctx, 640, 272, br, null, 'rgba(255,255,240,0.68)', 2);
     } else {
       c.drawBox(ctx, 610, 172, 60, 200, 'rgba(14,22,32,0.74)');

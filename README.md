@@ -55,6 +55,7 @@ Every hotspot features evolving multi-read **Look** descriptions that shift on r
 - **Verb Bar** (bottom left): Switch between `Look`, `Use`, `Take`, `Talk`, request a gentle hint, or toggle audio.
 - **Space / Click**: Advance or skip the current dialogue line immediately.
 - **H**: Ask Wren for a context-aware hint (zero dead ends).
+- **L**: Toggle persistent named hotspot labels on or off (on by default).
 - **M**: Mute / unmute procedural WebAudio ambience and effects.
 - **Esc**: Cancel held item or close an open lock panel / dialogue menu.
 

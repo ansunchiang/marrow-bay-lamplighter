@@ -1,88 +1,88 @@
-/* World scene layouts, walkmasks, dynamic hotspots, and evolving multi-read Look descriptions. */
+/* World scene layouts, walkmasks, dynamic hotspots with persistent pill labels, and evolving Look prose. */
 'use strict';
 
-window.MARROW = window.MARROW || {};
+var M = window.MARROW = window.MARROW || {};
 
 var SCENE_DATA = {
-  quay: { id: 'quay', title: 'Marrow Quay', surface: 'stone', scaleTop: 0.84, scaleBottom: 1.06,
+  quay: { id: 'quay', title: 'Marrow Quay', surface: 'stone', scaleTop: 0.96, scaleBottom: 1.24,
     walkPolygons: [[[140, 466], [1160, 456], [1235, 622], [75, 622]]],
     blockedPolygons: [[[606, 488], [704, 488], [704, 540], [606, 540]]],
-    entrances: { default: { x: 420, y: 550, facing: 1 }, netloft: { x: 248, y: 512, facing: 1 }, cliff: { x: 1055, y: 518, facing: -1 } } },
-  netloft: { id: 'netloft', title: 'Harbour-Master\'s Net Loft', surface: 'wood', scaleTop: 0.90, scaleBottom: 1.08,
+    entrances: { default: { x: 408, y: 564, facing: 1 }, netloft: { x: 248, y: 516, facing: 1 }, cliff: { x: 1055, y: 522, facing: -1 } } },
+  netloft: { id: 'netloft', title: 'Harbour-Master\'s Net Loft', surface: 'wood', scaleTop: 0.96, scaleBottom: 1.18,
     walkPolygons: [[[148, 494], [892, 494], [968, 622], [92, 622]]], blockedPolygons: [],
-    entrances: { default: { x: 225, y: 540, facing: 1 }, quay: { x: 225, y: 540, facing: 1 } } },
-  cliff: { id: 'cliff', title: 'Foggy Cliff Path', surface: 'stone', scaleTop: 0.80, scaleBottom: 1.04,
+    entrances: { default: { x: 225, y: 544, facing: 1 }, quay: { x: 225, y: 544, facing: 1 } } },
+  cliff: { id: 'cliff', title: 'Foggy Cliff Path', surface: 'stone', scaleTop: 0.88, scaleBottom: 1.14,
     walkPolygons: [[[120, 504], [560, 488], [1118, 478], [1178, 616], [92, 616]]], blockedPolygons: [],
-    entrances: { default: { x: 185, y: 556, facing: 1 }, quay: { x: 185, y: 556, facing: 1 }, base: { x: 1035, y: 518, facing: -1 } } },
-  base: { id: 'base', title: 'Lighthouse Base', surface: 'stone', scaleTop: 0.86, scaleBottom: 1.05,
+    entrances: { default: { x: 185, y: 558, facing: 1 }, quay: { x: 185, y: 558, facing: 1 }, base: { x: 1035, y: 522, facing: -1 } } },
+  base: { id: 'base', title: 'Lighthouse Base', surface: 'stone', scaleTop: 0.94, scaleBottom: 1.16,
     walkPolygons: [[[122, 506], [982, 496], [1072, 618], [90, 618]]], blockedPolygons: [],
-    entrances: { default: { x: 215, y: 554, facing: 1 }, cliff: { x: 215, y: 554, facing: 1 }, lamproom: { x: 785, y: 534, facing: -1 } } },
-  lamproom: { id: 'lamproom', title: 'The Lamp Room', surface: 'wood', scaleTop: 0.92, scaleBottom: 1.06,
+    entrances: { default: { x: 215, y: 558, facing: 1 }, cliff: { x: 215, y: 558, facing: 1 }, lamproom: { x: 785, y: 536, facing: -1 } } },
+  lamproom: { id: 'lamproom', title: 'The Lamp Room', surface: 'wood', scaleTop: 0.96, scaleBottom: 1.16,
     walkPolygons: [[[225, 514], [1065, 514], [1115, 620], [168, 620]]], blockedPolygons: [],
-    entrances: { default: { x: 965, y: 554, facing: -1 }, base: { x: 965, y: 554, facing: -1 } } },
+    entrances: { default: { x: 965, y: 556, facing: -1 }, base: { x: 965, y: 556, facing: -1 } } },
 };
 
 var walkGrids = {};
 
 function getWalkGrid(sceneId) {
-  if (!walkGrids[sceneId]) walkGrids[sceneId] = window.MARROW.pathfinding.buildWalkGrid(SCENE_DATA[sceneId].walkPolygons, SCENE_DATA[sceneId].blockedPolygons);
+  if (!walkGrids[sceneId]) walkGrids[sceneId] = M.pathfinding.buildWalkGrid(SCENE_DATA[sceneId].walkPolygons, SCENE_DATA[sceneId].blockedPolygons);
   return walkGrids[sceneId];
 }
 
-function getCurrentScene(state) { return SCENE_DATA[state.scene] || SCENE_DATA.quay; }
+function getCurrentScene(st) { return SCENE_DATA[st.scene] || SCENE_DATA.quay; }
 
-function hs(id, name, rect, walkTo, facing, defaultVerb, cursor, glint) {
-  return { id: id, name: name, rect: rect, walkTo: walkTo, facing: facing, defaultVerb: defaultVerb, cursor: cursor, glint: glint };
+function hs(id, name, rect, walkTo, facing, defaultVerb, cursor, glint, pill, pillPos) {
+  return { id: id, name: name, rect: rect, walkTo: walkTo, facing: facing, defaultVerb: defaultVerb, cursor: cursor, glint: glint, pill: pill || null, pillPos: pillPos || null };
 }
 
-function getSceneHotspots(state) {
-  var f = state.flags, m = state.memory;
-  if (state.scene === 'quay') {
+function getSceneHotspots(st) {
+  var f = st.flags, m = st.memory;
+  if (st.scene === 'quay') {
     var q = [
-      hs('door_netloft', 'Net Loft Door', [176, 250, 96, 200], [248, 502], -1, 'use', 'exit', [224, 355]),
-      hs('tide_board', 'Chalked Tide-Board', [338, 286, 128, 152], [406, 488], -1, 'look', 'eye', [402, 336]),
+      hs('door_netloft', 'Net Loft Door', [176, 250, 96, 200], [248, 502], -1, 'use', 'exit', [224, 355], 'Net Loft', [220, 404]),
+      hs('tide_board', 'Chalked Tide-Board', [338, 286, 128, 152], [406, 488], -1, 'look', 'eye', [402, 336], 'Tide-Board', [402, 256]),
       hs('moored_skiff', 'Moored Skiff', [510, 352, 160, 74], [572, 476], 1, 'look', 'eye', null),
-      hs('exit_cliff', 'Cliff Path Steps', [1065, 285, 195, 245], [1082, 514], 1, 'use', 'exit', [1152, 412]),
+      hs('exit_cliff', 'Cliff Path Steps', [1065, 285, 195, 245], [1082, 514], 1, 'use', 'exit', [1152, 412], 'Cliff Stairs', [1166, 456]),
     ];
-    if (!f.tookOilCan) q.push(hs('oil_can', 'Spouted Oil Can', [616, 408, 86, 76], [562, 536], 1, 'take', 'hand', [656, 442]));
-    if (!m.bramAtBase) q.push(hs('bram_quay', 'Bram the Ferryman', [804, 346, 118, 192], [764, 532], 1, 'talk', 'talk', [860, 424]));
+    if (!f.tookOilCan) q.push(hs('oil_can', 'Spouted Oil Can', [616, 408, 86, 76], [562, 536], 1, 'take', 'hand', [656, 442], 'Oil Can', [656, 560]));
+    if (!m.bramAtBase) q.push(hs('bram_quay', 'Bram the Ferryman', [804, 346, 118, 192], [764, 532], 1, 'talk', 'talk', [860, 424], 'Bram', [862, 336]));
     return q;
   }
-  if (state.scene === 'netloft') {
+  if (st.scene === 'netloft') {
     var l = [
-      hs('exit_quay', 'Door to Marrow Quay', [52, 206, 122, 278], [192, 532], -1, 'use', 'exit', [114, 348]),
-      hs('tool_chest', f.unlockedChest ? 'Open Tool Chest' : 'Orin\'s Tool Chest', [232, 388, 156, 112], [315, 536], -1, 'use', 'hand', f.unlockedChest ? null : [309, 428]),
+      hs('exit_quay', 'Door to Marrow Quay', [52, 206, 122, 278], [192, 532], -1, 'use', 'exit', [114, 348], 'Quay Door', [114, 342]),
+      hs('tool_chest', f.unlockedChest ? 'Open Tool Chest' : 'Orin\'s Tool Chest', [232, 388, 156, 112], [315, 536], -1, 'use', 'hand', f.unlockedChest ? null : [309, 428], 'Tool Chest', [309, 362]),
       hs('hanging_nets', 'Sea-Glass Floats', [248, 134, 172, 112], [350, 518], -1, 'look', 'eye', null),
-      hs('seized_winch', f.hoistedCrate ? 'Hoisted Cellar Winch' : (f.oiledWinch ? 'Oiled Rope Winch' : 'Seized Rope Winch'), [652, 268, 168, 198], [565, 542], 1, 'use', 'hand', f.hoistedCrate ? null : [794, 348]),
-      hs('workbench', 'Copper Workbench', [1064, 286, 160, 175], [905, 548], 1, 'look', 'eye', null),
+      hs('seized_winch', f.hoistedCrate ? 'Hoisted Cellar Winch' : (f.oiledWinch ? 'Oiled Rope Winch' : 'Seized Rope Winch'), [652, 268, 168, 198], [565, 542], 1, 'use', 'hand', f.hoistedCrate ? null : [794, 348], 'Rope Winch', [742, 470]),
+      hs('workbench', 'Copper Workbench', [1064, 286, 160, 175], [905, 548], 1, 'look', 'eye', null, f.tookSprat ? 'Workbench' : null, [1132, 304]),
     ];
-    if (!f.tookSprat) l.push(hs('lunch_tin', 'Bram\'s Lunch Tin', [936, 330, 106, 84], [860, 544], 1, 'take', 'hand', [990, 368]));
+    if (!f.tookSprat) l.push(hs('lunch_tin', 'Bram\'s Lunch Tin', [936, 330, 106, 84], [860, 544], 1, 'take', 'hand', [990, 368], 'Lunch Tin', [990, 316]));
     return l;
   }
-  if (state.scene === 'cliff') {
+  if (st.scene === 'cliff') {
     return [
-      hs('exit_quay_cliff', 'Path to Marrow Quay', [30, 388, 168, 212], [165, 558], -1, 'use', 'exit', [106, 488]),
+      hs('exit_quay_cliff', 'Path to Marrow Quay', [30, 388, 168, 212], [165, 558], -1, 'use', 'exit', [106, 488], 'Quay Path', [118, 492]),
       hs('hawthorn_tree', 'Wind-Bent Hawthorn', [272, 212, 182, 212], [366, 522], -1, 'look', 'eye', null),
-      hs('mackerel_cat', 'Mackerel the Cat', f.fedMackerel ? [666, 444, 96, 74] : [748, 366, 98, 76], [640, 530], 1, 'talk', 'talk', f.fedMackerel ? null : [796, 404]),
-      hs('cairn_niche', f.tookCrank ? 'Empty Cairn Niche' : (f.fedMackerel ? 'Brass Winch Crank' : 'Loose Cairn Slate'), [768, 428, 102, 74], [744, 536], 1, f.fedMackerel && !f.tookCrank ? 'take' : 'look', f.fedMackerel && !f.tookCrank ? 'hand' : 'eye', f.tookCrank ? null : [818, 458]),
-      hs('exit_base', 'Lighthouse Causeway', [1062, 260, 192, 255], [1060, 512], 1, 'use', 'exit', [1144, 386]),
+      hs('mackerel_cat', 'Mackerel the Cat', f.fedMackerel ? [666, 444, 96, 74] : [748, 366, 98, 76], [640, 530], 1, 'talk', 'talk', f.fedMackerel ? null : [796, 404], 'Mackerel', f.fedMackerel ? [712, 424] : [795, 344]),
+      hs('cairn_niche', f.tookCrank ? 'Empty Cairn Niche' : (f.fedMackerel ? 'Brass Winch Crank' : 'Loose Cairn Slate'), [768, 428, 102, 74], [744, 536], 1, f.fedMackerel && !f.tookCrank ? 'take' : 'look', f.fedMackerel && !f.tookCrank ? 'hand' : 'eye', f.tookCrank ? null : [818, 458], f.tookCrank ? null : (f.fedMackerel ? 'Brass Crank' : 'Cairn Niche'), [830, 514]),
+      hs('exit_base', 'Lighthouse Causeway', [1062, 260, 192, 255], [1060, 512], 1, 'use', 'exit', [1144, 386], 'Lighthouse', [1144, 326]),
     ];
   }
-  if (state.scene === 'base') {
+  if (st.scene === 'base') {
     var b = [
-      hs('exit_cliff_base', 'Back to Cliff Path', [34, 372, 166, 224], [176, 552], -1, 'use', 'exit', [110, 482]),
+      hs('exit_cliff_base', 'Back to Cliff Path', [34, 372, 166, 224], [176, 552], -1, 'use', 'exit', [110, 482], 'Cliff Path', [114, 486]),
       hs('basalt_shoals', 'Blind Shoals Surf', [118, 225, 220, 140], [265, 538], -1, 'look', 'eye', null),
-      hs('storm_box', f.tookWick ? 'Open Storm-Box' : 'Orin\'s Storm-Box', [524, 400, 136, 104], [564, 542], -1, f.tookWick ? 'look' : 'take', f.tookWick ? 'eye' : 'hand', f.tookWick ? null : [592, 444]),
-      hs('watch_door', f.unlockedLighthouse ? 'Climb to Lamp Room' : 'Tide-Locked Watch-Door', [712, 262, 156, 234], [786, 526], 1, 'use', f.unlockedLighthouse ? 'exit' : 'hand', [790, 384]),
+      hs('storm_box', f.tookWick ? 'Open Storm-Box' : 'Orin\'s Storm-Box', [524, 400, 136, 104], [564, 542], -1, f.tookWick ? 'look' : 'take', f.tookWick ? 'eye' : 'hand', f.tookWick ? null : [592, 444], f.tookWick ? null : 'Storm-Box', [592, 378]),
+      hs('watch_door', f.unlockedLighthouse ? 'Climb to Lamp Room' : 'Tide-Locked Watch-Door', [712, 262, 156, 234], [786, 526], 1, 'use', f.unlockedLighthouse ? 'exit' : 'hand', [790, 384], f.unlockedLighthouse ? 'Lamp Room' : 'Watch-Door', [790, 236]),
     ];
-    if (m.bramAtBase) b.push(hs('bram_base', 'Bram with Fog-Bell', [302, 360, 120, 200], [465, 556], -1, 'talk', 'talk', [362, 444]));
+    if (m.bramAtBase) b.push(hs('bram_base', 'Bram with Fog-Bell', [302, 360, 120, 200], [465, 556], -1, 'talk', 'talk', [362, 444], 'Bram', [358, 368]));
     return b;
   }
   return [
-    hs('starling_window', 'Bay Window & Starling', [148, 174, 270, 198], [330, 548], -1, 'look', 'eye', [255, 312]),
-    hs('fresnel_lamp', f.lampLit ? 'Blazing Fresnel Beacon' : 'Great Fresnel Lamp', [536, 150, 208, 312], [494, 548], 1, 'use', 'hand', f.lampLit ? null : [640, 294]),
-    hs('keeper_ledger', 'Orin\'s Keeper Ledger', [868, 366, 138, 136], [835, 548], 1, 'look', 'eye', [936, 408]),
-    hs('exit_base_stairs', 'Stairs to Tower Base', [1062, 378, 152, 164], [1032, 548], 1, 'use', 'exit', [1136, 456]),
+    hs('starling_window', 'Bay Window & Starling', [148, 174, 270, 198], [330, 548], -1, 'look', 'eye', [255, 312], 'Starling', [255, 260]),
+    hs('fresnel_lamp', f.lampLit ? 'Blazing Fresnel Beacon' : 'Great Fresnel Lamp', [536, 150, 208, 312], [494, 548], 1, 'use', 'hand', f.lampLit ? null : [640, 294], f.lampLit ? null : 'Fresnel Lamp', [640, 142]),
+    hs('keeper_ledger', 'Orin\'s Keeper Ledger', [868, 366, 138, 136], [835, 548], 1, 'look', 'eye', [936, 408], 'Ledger', [936, 352]),
+    hs('exit_base_stairs', 'Stairs to Tower Base', [1062, 378, 152, 164], [1032, 548], 1, 'use', 'exit', [1136, 456], 'Stairs Down', [1136, 368]),
   ];
 }
 
@@ -104,9 +104,8 @@ var STATIC_LOOKS = {
   exit_base_stairs: ['Wrought-iron spiral stairs descending back to the Lighthouse Base.'],
 };
 
-function getHotspotLookText(state, id) {
-  var f = state.flags, m = state.memory;
-  var n = window.MARROW.state.incrementLookCount(state, state.scene + ':' + id);
+function getHotspotLookText(st, id) {
+  var f = st.flags, m = st.memory, n = M.state.incrementLookCount(st, st.scene + ':' + id);
   if (id === 'tide_board') {
     f.readTideBoard = true;
     return n === 1
@@ -138,4 +137,4 @@ function getHotspotLookText(state, id) {
   return table ? table[(n - 1) % table.length] : 'Salt-weathered stonework and sea mist.';
 }
 
-window.MARROW.worldScenes = { SCENE_DATA: SCENE_DATA, getWalkGrid: getWalkGrid, getCurrentScene: getCurrentScene, getSceneHotspots: getSceneHotspots, getHotspotLookText: getHotspotLookText };
+M.worldScenes = { SCENE_DATA: SCENE_DATA, getWalkGrid: getWalkGrid, getCurrentScene: getCurrentScene, getSceneHotspots: getSceneHotspots, getHotspotLookText: getHotspotLookText };
